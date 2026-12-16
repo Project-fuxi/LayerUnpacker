@@ -52,13 +52,13 @@ function reset(i){
  statusLine.textContent='下载了这三个文件。你能看出哪一卷没下载吗？';go.textContent='检查分卷';step.hidden=true
  }else{
  draw([['旅行.zip','已解开 ✓',''],['日记.7z','需要密码','now']]);
- statusLine.textContent='外层已经打开，内层文件有单独的密码。这里只使用虚构示例。';go.textContent='使用示例密码';step.textContent='没有密码怎么办？'
+ statusLine.textContent='外层已打开。用示例密码解开里面的文件。';go.textContent='使用示例密码';step.textContent='没有密码怎么办？'
  }
 }
 function simulate(){
  if(scene===1&&!level++){
   draw([['相册.part1.rar','已找到',''],['相册.part2.rar','缺少第 2 卷','missing'],['相册.part3.rar','已找到',''],['相册.part4.rar','已找到','']]);
-  statusLine.textContent='请从原来源补齐第 2 卷，放到同一文件夹。修改其他卷的编号无法补回数据。';go.textContent='模拟补齐第 2 卷';return
+  statusLine.textContent='缺少第 2 卷。补齐后，把四卷放进同一个文件夹。';go.textContent='模拟补齐第 2 卷';return
  }
  draw(scene===1?[['相册.part1.rar','共 4 卷，已齐全',''],['山顶合照.jpg','已解开 ✓','now']]:[['日记.7z','示例密码匹配',''],['旅行手记.pdf','已解开 ✓','now']]);
  statusLine.textContent=scene===1?'分卷齐全后，从第一卷开始解压，无需逐卷打开。':'内层文件已解开。实际使用时，请向文件提供者确认正确的密码。';
@@ -80,7 +80,7 @@ async function unpack(all){
  finally{if(id===seq)go.disabled=step.disabled=false}
 }
 cases.forEach((b,i)=>b.onclick=()=>reset(i));$('#reset').onclick=()=>reset(scene);
-go.onclick=()=>scene?simulate():unpack(true);step.onclick=()=>{if(!scene)return unpack(false);statusLine.textContent='请向文件提供者索取密码，核对大小写和空格。叠解无法绕过加密。'};
+go.onclick=()=>scene?simulate():unpack(true);step.onclick=()=>{if(!scene)return unpack(false);statusLine.textContent='向文件提供者确认内层密码，留意大小写和空格。'};
 reset(0);
 const search=$('#search'),questions=[...document.querySelectorAll('#faq details')],tags=[...document.querySelectorAll('#tags button')];
 function filterHelp(){
@@ -115,7 +115,7 @@ const guide=[
  ['从主页进入递归解压','在主页左下方找到「递归解压」，点击右侧的「开始…」。普通解压只打开最外层。','开始…',[465,502,92,46,1120,680]],
  ['加入山间来信','点击「添加文件」。这里已为你准备好山间来信.zip，里面还藏着两层压缩包。','添加文件',[23,85,90,32,680,560]],
  ['选择解压位置','点击「默认目录」，保留推荐的安全模式。客户端会保留内层压缩包，另行输出解压结果。','默认目录',[473,183,90,32,680,560]],
- ['解开三层 ZIP','点击「开始解压」。网页将用浏览器内置的解压功能逐层读取样例，不会写入本地目录。','开始解压',[512,516,90,32,680,560]],
+ ['解开三层 ZIP','点击「开始解压」，看叠解的操作流程走到第三层，找到明信片。','开始解压',[512,516,90,32,680,560]],
  ['山外有山','三层 ZIP 都已解开。最后一层是「山外有山.jpg」，可以保存这张明信片了。','保存明信片',null]];
 let stage=0,job=0,cardURL;
 function paint(){
@@ -160,7 +160,7 @@ const descriptions={
  recursive:'导入多层压缩包，开始递归解压，再在任务结果里查看每一层的处理状态。',
  batch:'一次加入多个压缩包。任务结束后，逐项查看成功数量、文件名和输出目录。',
  masquerade:'示例文件的扩展名是 .zip，内容实际为 TAR。观察叠解如何识别内容并解压。',
- vault:'使用演示数据打开输入密码库，查看密码条目与授权选项。请勿公开自己的密码。'
+ vault:'打开输入密码库，查看演示条目和授权选项。'
 };
 function film(b){
  player.pause();const id=b.dataset.film;films.forEach(t=>t.setAttribute('aria-pressed',t===b));
@@ -197,14 +197,14 @@ let verifyJob=0;
 $('#installer').onchange=async()=>{
  const id=++verifyJob,f=$('#installer').files[0],result=$('#verdict');
  if(!f){result.textContent='';return}
- const mismatch='与 1.0.0 正式安装包不符。请勿运行，请核对版本或重新下载。';
+ const mismatch='文件与 1.0.0 安装包不一致。请从发行页重新下载。';
  if(f.size!==45025948){result.textContent=mismatch;return}
  result.textContent='正在本机计算 SHA-256…';
  try{
  const buf=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());
  if(id!==verifyJob)return;
  const actual=Array.from(new Uint8Array(buf),v=>v.toString(16).padStart(2,'0')).join('');
- result.textContent=actual===$('#digest').textContent?'校验一致。此文件与 1.0.0 正式安装包的 SHA-256 一致。安装包未签名。':mismatch
+ result.textContent=actual===$('#digest').textContent?'SHA-256 校验通过：文件与 1.0.0 正式安装包一致。':mismatch
  }catch{if(id===verifyJob)result.textContent='无法在此浏览器中计算。请按手册中的 PowerShell 步骤校验。'}
 };
 
