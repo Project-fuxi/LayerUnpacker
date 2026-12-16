@@ -1,4 +1,4 @@
-# 叠解 LayerUnpacker
+# 叠解 Layer Unpacker
 
 面向 Windows 的批量与递归解压工具。此仓库只托管公开官网与发行资产。
 
