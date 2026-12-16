@@ -111,50 +111,86 @@ async function decodeEntry(data){
   if(bytes.length!==v.getUint32(22,true))throw Error();
   return {name,bytes}
 }
-const guide=[
- ['从主页进入递归解压','在主页左下方找到「递归解压」，点击右侧的「开始…」。普通解压只打开最外层。','开始…',[465,502,92,46,1120,680]],
- ['加入山间来信','点击「添加文件」。这里已为你准备好山间来信.zip，里面还藏着两层压缩包。','添加文件',[23,85,90,32,680,560]],
- ['选择解压位置','点击「默认目录」，保留推荐的安全模式。客户端会保留内层压缩包，另行输出解压结果。','默认目录',[473,183,90,32,680,560]],
- ['解开三层 ZIP','点击「开始解压」，看叠解的操作流程走到第三层，找到明信片。','开始解压',[512,516,90,32,680,560]],
- ['山外有山','三层 ZIP 都已解开。最后一层是「山外有山.jpg」，可以保存这张明信片了。','保存明信片',null]];
-let stage=0,job=0,cardURL;
-function paint(){
- const [title,desc,label,pos]=guide[stage],done=stage===4;
- $('#real').src=stage?records[0][2]:$('.shot').src;
- $('#real').alt=$('#simtitle').textContent=done?'山间来信':stage?'批量递归解压':'叠解主页';
- $('#inputname').hidden=stage<2;$('#outname').hidden=stage<3;
- $('#screen').hidden=done;$('#magnify').hidden=done;$('#reward').hidden=!done;
- $('#advance').hidden=done;$('#take').hidden=!done;
- $('#previous').disabled=!stage;$('#previous').style.visibility=stage?'visible':'hidden';
- $('#number').textContent=done?'已完成':'第 '+(stage+1)+' 步 / 4';
- $('#meter').value=Math.min(stage+1,4);$('#instruction').textContent=title;$('#tip').textContent=desc;
- $('#advance').textContent=label+'　→';$('#advance').disabled=$('#spot').disabled=false;
- if(pos){
- const [x,y,w,h,W,H]=pos;
- Object.assign($('#spot').style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
- $('#spot').setAttribute('aria-label',label);$('#spot').textContent=stage===3?label:'';
- }
+const client=$('.client');
+let active='choose',deep=true,added=false,epoch=0,photoURL=null,buffer=original,indexInZip=0;
+const titleByState={choose:'叠解',configure:'解压设置',queue:'任务结果'};
+function panel(k){
+ active=k;
+ for(const id of Object.keys(titleByState))$('#'+id).hidden=id!==k;
+ $('#clientTitle').textContent=titleByState[k];
+ $('#seeOriginal').hidden=k==='queue'||(k==='configure'&&!deep);
 }
-function jump(n){job++;stage=n;if(cardURL){URL.revokeObjectURL(cardURL);cardURL=null;$('#take').removeAttribute('href')}paint()}
-async function next(){
- if(stage<3){jump(stage+1);return}
- if(stage!==3||$('#advance').disabled)return;
- const token=++job;$('#advance').disabled=$('#spot').disabled=true;
- let buf=original;
+function guideAt(i,heading,copy,focus){
+ $('#instruction').textContent=heading;$('#tip').textContent=copy;
+ [...$('#pathGuide').children].forEach((el,j)=>{el.className=j<i?'passed':j===i?'current':''});
+ client.querySelectorAll('.attention').forEach(b=>b.classList.remove('attention'));
+ if(focus)$(focus).classList.add('attention')
+}
+function resetTask(){
+ epoch++;if(photoURL)URL.revokeObjectURL(photoURL);
+ photoURL=null;$('#take').removeAttribute('href');$('#postcard').removeAttribute('src');
+ $('#files').close();panel('choose');added=false;$('#dest').value='';buffer=original;indexInZip=0;
+ guideAt(0,'先试试递归解压','选择「递归解压」，一次找到藏在第三层的明信片。也可以试试普通解压，看看第一层里有什么。','[data-flow="deep"]')
+}
+function configured(){
+ $('#quantity').textContent=added?'1 项输入':'0 项输入';
+ $('#fileList').textContent=added?'山间来信.zip':'尚未添加文件';
+ $('#fileList').classList.toggle('selected',added);
+ $('#add').disabled=added;$('#remove').disabled=!added;
+ $('#startTask').disabled=!added||!$('#dest').value;
+ if(!added)guideAt(1,'添加山间来信','点击「添加文件」，在弹出的列表中选择山间来信.zip。','#add');
+ else if(!$('#dest').value)guideAt(2,'选择输出位置','点击「默认目录」，或在下拉列表里选一个示例目录。','#defaultDest');
+ else guideAt(3,'设置好了','点击「开始解压」。'+(deep?'叠解会依次展开每一层。':'普通解压只打开一层。'),'#startTask');
+}
+function chooseMode(isDeep){
+ resetTask();deep=isDeep;panel('configure');$('#safety').hidden=!deep;
+ $('#modeTitle').textContent=deep?'批量递归解压':'普通解压';configured();$('#add').focus({preventScroll:true})
+}
+document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>chooseMode(b.dataset.flow==='deep'));
+$('#seeOriginal').onclick=()=>{
+ const img=new Image();img.src=active==='choose'?$('.shot').src:records[0][2];img.alt=active==='choose'?'叠解主页':deep?'批量递归解压':'普通解压';view(img,img.alt)
+};
+$('#add').onclick=()=>$('#files').showModal();
+$('#pickZip').onclick=()=>{$('#files').close();added=true;configured();$('#defaultDest').focus({preventScroll:true})};
+$('#remove').onclick=()=>{added=false;configured();$('#add').focus({preventScroll:true})};
+$('#defaultDest').onclick=()=>{$('#dest').value='下载';configured();if(added)$('#startTask').focus({preventScroll:true})};
+$('#dest').onchange=configured;
+$('#again').onclick=$('#cancelTask').onclick=$('#stopJob').onclick=()=>{resetTask();$('[data-flow="deep"]').focus({preventScroll:true})};
+async function processZip(){
+ const token=++epoch;panel('queue');
+ if(!indexInZip)$('#jobLog').replaceChildren();
+ $('#moreDepth').hidden=$('#take').hidden=$('#reveal').hidden=true;
+ $('#meter').value=indexInZip;$('#stopJob').textContent='取消';$('#stateLabel').textContent='正在解压';
+ guideAt(3,'正在解压','示例输出位置：'+$('#dest').value);
  try{
- for(let i=1;i<=3;i++){
- const entry=await decodeEntry(buf);if(token!==job)return;
- buf=entry.bytes;$('#tip').textContent='第 '+i+' 层　→　'+entry.name;
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)await new Promise(r=>setTimeout(r,550));
- if(token!==job)return;
+ do{
+  const entry=await decodeEntry(buffer);
+  if(token!==epoch)return;
+  buffer=entry.bytes;indexInZip++;
+  const line=document.createElement('div');
+  line.textContent='✓　第 '+indexInZip+' 层　'+entry.name;$('#jobLog').append(line);
+  $('#meter').value=indexInZip;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)await new Promise(r=>setTimeout(r,480));
+  if(token!==epoch)return
+ }while(deep&&indexInZip<3);
+ $('#stopJob').textContent='返回主页';
+ if(indexInZip===3){
+  photoURL=URL.createObjectURL(new Blob([buffer],{type:'image/jpeg'}));$('#take').href=$('#postcard').src=photoURL;
+  $('#take').hidden=$('#reveal').hidden=false;$('#stateLabel').textContent='已完成';$('#take').focus({preventScroll:true});
+  guideAt(4,'收到明信片了','打开三层 ZIP 后，最终得到「山外有山.jpg」。点击「保存明信片」即可下载。','#take')
+ }else{
+  $('#stateLabel').textContent='已解开 '+indexInZip+' 层';$('#moreDepth').hidden=false;$('#moreDepth').focus({preventScroll:true});
+  guideAt(3,'里面还有一个 ZIP','普通解压只展开当前这一层。点击「继续解压」再开一层，或重新开始试试递归解压。','#moreDepth')
  }
- cardURL=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));$('#take').href=$('#postcard').src=cardURL;stage=4;paint()
- }catch{if(token===job){paint();$('#tip').textContent='当前浏览器无法解压这份样例。可以用下方链接下载 ZIP，在电脑上解开。'}}
+ }catch{
+  if(token!==epoch)return;$('#stateLabel').textContent='未完成';$('#stopJob').textContent='返回主页';
+  guideAt(3,'暂时无法解压','浏览器无法完成此操作。请用下方链接下载样例，或查看正式版实录。')
+ }
 }
-$('#again').onclick=()=>jump(0);$('#previous').onclick=()=>jump(Math.max(0,stage-1));$('#advance').onclick=$('#spot').onclick=next;
-$('#magnify').onclick=()=>view($('#real'),$('#real').alt);
-$('#theme').addEventListener('click',()=>{$('#real').src=stage?records[0][2]:$('.shot').src});
-paint();
+$('#startTask').onclick=$('#moreDepth').onclick=processZip;resetTask();
+client.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('#files').open&&active!=='choose'){resetTask();$('[data-flow="deep"]').focus({preventScroll:true})}
+});
 const player=$('#movie'),films=[...document.querySelectorAll('[data-film]')];
 const descriptions={
  recursive:'导入多层压缩包，开始递归解压，再在任务结果里查看每一层的处理状态。',
@@ -170,29 +206,75 @@ films.forEach(b=>b.onclick=()=>film(b));document.querySelectorAll('[data-watch]'
 const articles=[...document.querySelectorAll('#pages article')];
 const links=articles.map((a,i)=>{const l=document.createElement('a');l.href='#'+a.id;l.textContent=(i+1)+'. '+a.querySelector('h3').textContent;$('#chapters').append(l);return l});
 function chapter(i){
- articles.forEach((a,j)=>{a.hidden=i!==j;links[j].toggleAttribute('aria-current',i===j)});
+ articles.forEach((a,j)=>{a.hidden=i!==j;i===j?links[j].setAttribute('aria-current','page'):links[j].removeAttribute('aria-current')});
  for(const [id,j,prefix] of [['#prevDoc',i-1,'上一章 · '],['#nextDoc',i+1,'下一章 · ']]){
  const b=$(id);b.hidden=!articles[j];if(articles[j]){b.href='#'+articles[j].id;b.textContent=prefix+articles[j].querySelector('h3').textContent}
  }
 }
-function route(){
- let i=articles.findIndex(a=>location.hash==='#'+a.id);
- if(i<0)return;
- $('#findDoc').value='';links.forEach(a=>a.hidden=false);$('#noDoc').hidden=true;
- chapter(i);$('#chapters').scrollTop=links[i].offsetTop-links[0].offsetTop;
- requestAnimationFrame(()=>articles[i].scrollIntoView({block:'start',behavior:'instant'}))
+const sections={
+ home:['quick-start','features'],
+ lab:['lab'],movies:['movies'],
+ release:['release','verify'],updates:['updates'],
+ docs:['docs'],faq:['faq']
+};
+const categories=[
+ [['lab','动手体验'],['movies','正式版实录']],
+ [['release','下载安装'],['updates','更新记录']],
+ [['docs','使用手册'],['faq','常见问题']]
+];
+const navLinks=[...document.querySelectorAll('#topnav a')];
+let page='';
+function navigate(){
+ const hash=location.hash.slice(1)||'home';
+ const target=document.getElementById(hash);
+ let next=Object.keys(sections).find(k=>sections[k].some(s=>target&&document.getElementById(s).contains(target)))||'home';
+ const group=categories.find(g=>g.some(([k])=>k===next));
+ const root=group?group[0][0]:'home';
+ const changed=page!==next;page=next;
+ document.body.dataset.page=page;
+ $('#home').hidden=page!=='home';
+ Object.entries(sections).forEach(([key,ids])=>ids.forEach(id=>document.getElementById(id).hidden=key!==page));
+ navLinks.forEach(a=>{if(a.hash==='#'+root)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const sub=$('#sub');sub.hidden=!group;
+ sub.replaceChildren();
+ if(group)for(const [key,name] of group){
+  const a=document.createElement('a');a.href='#'+key;a.textContent=name;
+  if(page===key)a.setAttribute('aria-current','page');
+  sub.append(a)
+ }
+ document.title=(group?group.find(g=>g[0]===next)[1]+' · ':'')+'叠解 LayerUnpacker'+(group?'':' · Windows 递归解压与批量解压工具');
+ if(page!=='movies')player.pause();
+ if(page!=='lab'&&$('#files').open)$('#files').close();
+ if(page==='docs'){
+  const index=articles.findIndex(a=>a.id===hash);
+  $('#findDoc').value='';links.forEach(a=>a.hidden=false);$('#noDoc').hidden=true;
+  chapter(Math.max(index,0));
+  $('#chapters').scrollTop=index>0?links[index].offsetTop-links[0].offsetTop:0;
+ }
+ if(hash==='verify')$('#verify').open=true;
+ if(hash==='examples')$('#examples').open=true;
+ const deepLink=['quick-start','features','verify','examples','download-windows','download-qt'].includes(hash);
+ if(hash==='download-qt')$('.release-details').open=true;
+ if(deepLink)target.scrollIntoView({block:'start',behavior:'instant'});
+ else if(hash.startsWith('doc-')&&!changed&&window.innerWidth<941)$('#pages').scrollIntoView({block:'start',behavior:'instant'});
+ else window.scrollTo({top:0,behavior:'instant'});
+ $('#family').open=false
 }
-chapter(0);window.addEventListener('hashchange',route);window.addEventListener('load',route);
+chapter(0);
+if('scrollRestoration'in history)history.scrollRestoration='manual';
+window.addEventListener('hashchange',navigate);
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#family'))$('#family').open=false;
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#family').open=false});
+navigate();
 $('#findDoc').oninput=()=>{
  const term=$('#findDoc').value.trim().toLowerCase();
  links.forEach((l,i)=>l.hidden=!articles[i].textContent.toLowerCase().includes(term));
  const index=links.findIndex(l=>!l.hidden);$('#noDoc').hidden=index<0;if(index>=0)chapter(index);$('#chapters').scrollTop=0
 };
-const menuButton=$('#navToggle'),menu=$('header nav');
-function closeMenu(){menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}
-menuButton.onclick=()=>menuButton.setAttribute('aria-expanded',menu.classList.toggle('open'));
-document.addEventListener('click',e=>{if(!menuButton.contains(e.target))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 let verifyJob=0;
 $('#installer').onchange=async()=>{
  const id=++verifyJob,f=$('#installer').files[0],result=$('#verdict');

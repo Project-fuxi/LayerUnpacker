@@ -1,23 +1,48 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>叠解 LayerUnpacker · Windows 递归解压与批量解压工具</title><meta name="description" content="亲手解开三层 ZIP 样例，了解叠解的递归解压、批量处理与密码库，查找分卷和解压问题的处理方法。"><link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="site.css"></head><body class="night">
+<link rel="stylesheet" href="site.css?v=5"></head><body class="night">
+
+<header class="wrap flex"><a class="brand" href="#home"><img src="assets/logo.png" alt="">叠解 <span>LayerUnpacker</span></a><nav id="topnav" aria-label="主导航"><a href="#home">首页</a><a href="#lab">在线体验</a><a href="#release">下载</a><a href="#docs">帮助</a></nav><div class="flex"><button id="theme" aria-label="切换主题"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path id="moon" d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg></button><details id="family"><summary aria-label="查看 L 系列工具"><svg class="lmark" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3v17q0 3 3 3h16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M12 5v11h11" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>L 系列 <span>⌄</span></summary><div><b>L 系列工具</b><a href="#home"><img src="assets/logo.png" alt="">叠解 LayerUnpacker</a><p>语钥 LexKey</p></div></details></div></header>
+<div id="sub" role="navigation" aria-label="栏目导航" hidden></div>
 <div class="hero" id="home">
-<header class="wrap flex"><a class="brand" href="#home"><img src="assets/logo.png" alt="">叠解 <span>LayerUnpacker</span></a><nav id="topnav"><a href="#lab">在线体验</a><a href="#movies">实录</a><a href="#release">下载</a><a href="#updates">更新</a><a href="#docs">文档</a><a href="#faq">帮助</a></nav><div class="flex"><button id="theme" aria-label="切换主题"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><path id="moon" d="M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg></button><a class="mini" href="#release">获取叠解 ↘</a><button id="navToggle" aria-label="导航菜单" aria-expanded="false" aria-controls="topnav">☰</button></div></header>
 <svg class="birds" viewBox="0 0 170 100" fill="currentColor" aria-hidden="true"><defs><path id="b" d="M0 0Q13 0 21 7Q31 -1 47 2Q28 3 21 13Q14 4 0 0"/></defs><use href="#b" transform="translate(5 40) scale(.62) rotate(12)"/><use href="#b" transform="translate(62 26) rotate(-13)"/><use href="#b" transform="translate(114 59) scale(.47) rotate(-5)"/></svg>
-<div class="intro"><h1>层层嵌套<i style="font-style:normal">，</i><span>一次解开</span></h1>
-<p>批量处理压缩包，<br class="phone">自动解开其中的嵌套文件。</p>
-<div class="cta"><a class="btn" href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-1.0.0-Setup-x64.exe">下载 Windows x64</a><a class="btn light" id="demo" href="#lab">在线体验 ↓</a></div><div class="meta">v1.0.0　·　Windows 10/11 x64　·　未签名安装包</div></div>
-<button class="window" aria-label="放大查看叠解主页"><span class="bar"><img src="assets/logo.png" alt="">叠解<svg width="114" height="14" fill="none" stroke="currentColor"><path d="M6 7h10M50 2h10v10H50zM94 2l10 10m0-10L94 12"/></svg></span><img class="shot" src="assets/survey-home-light.png" alt="叠解主页，提供打开压缩包、新建压缩包、批量解压和递归解压"></button><a class="hint" href="#lab">在线体验　↓</a></div>
-<main class="wrap"><section id="lab">
-<div class="labhead"><div class="eyebrow">在线体验　/　Windows</div><h2>跟着叠解，打开一封山间来信</h2><p>点击窗口里发光的按钮，解开三层 ZIP，收下藏在里面的明信片。</p></div>
-<div class="walk">
-<div class="desk"><div class="simwindow"><div class="bar"><img src="assets/logo.png" alt=""><span id="simtitle">叠解</span><button id="magnify" aria-label="放大原始截图">放大截图 ⤢</button></div>
-<div id="screen"><img id="real" alt="叠解主页"><div id="inputname" hidden>山间来信.zip</div><div id="outname" hidden>默认目录</div><button id="spot"></button></div>
-<div id="reward" hidden><img id="postcard" alt="山外有山 · LayerUnpacker 星夜明信片"></div></div></div>
-<aside class="coach"><div class="flex"><b id="number"></b><button id="again">↻ 重来</button></div><progress id="meter" value="1" max="4"></progress><div aria-live="polite"><h3 id="instruction"></h3><p id="tip"></p></div>
-<button class="btn" id="advance"></button><a class="btn" id="take" download="山外有山.jpg" hidden>保存明信片 ↓</a><button id="previous">上一步</button><small>实机截图导览 · 三层 ZIP 在线体验</small></aside>
-</div>
+<div class="intro"><div class="l-label"><svg class="lmark" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3v17q0 3 3 3h16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M12 5v11h11" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>L 系列工具　/　Windows</div><h1>多层压缩包<i style="font-style:normal">，</i><span>一次解开</span></h1>
+<p>叠解自动解开一层又一层的压缩包，<br class="phone">省去反复打开的步骤。</p>
+<div class="cta"><a class="btn" href="#release">下载 Windows 版</a><a class="btn light" id="demo" href="#lab">先试一试 →</a></div><div class="meta">v1.0.0　·　Windows 10/11 x64　·　未签名安装包</div></div>
+<button class="window" aria-label="放大查看叠解主页"><span class="bar"><img src="assets/logo.png" alt="">叠解<svg width="114" height="14" fill="none" stroke="currentColor"><path d="M6 7h10M50 2h10v10H50zM94 2l10 10m0-10L94 12"/></svg></span><img class="shot" src="assets/survey-home-light.png" alt="叠解主页，提供打开压缩包、新建压缩包、批量解压和递归解压"></button><a class="hint" href="#quick-start">我该选哪种解压方式？　↓</a></div>
+<main class="wrap"><section id="lab" hidden>
+<div class="labhead"><h2>亲手解开三层压缩包</h2><p>用内置的「山间来信.zip」试一遍。无需安装，也不用上传文件。</p></div>
+<div class="workshop">
+<div class="computer">
+<div class="client" role="region" aria-label="叠解交互演示">
+<div class="bar"><img src="assets/logo.png" alt=""><b id="clientTitle">叠解</b><button id="seeOriginal">对照实机截图 ⤢</button></div>
+<section id="choose">
+<h3>选择解压方式</h3>
+<button data-flow="deep"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="13" rx="2"/><rect x="9" y="8" width="12" height="13" rx="2"/></svg><span><b>递归解压</b><small>一次解到最后一层</small></span><i>开始…</i></button>
+<button data-flow="once"><svg viewBox="0 0 24 24"><path d="M4 6h7l2 3h8v11H4zM4 13h17"/></svg><span><b>普通解压</b><small>只打开最外面一层</small></span><i>选择…</i></button>
+<div class="exampleFile"><b>ZIP</b><span>山间来信.zip<small>内置示例文件 · 273 KiB</small></span></div>
+</section>
+<section id="configure" hidden>
+<h3 id="modeTitle"></h3>
+<div class="group"><div class="flex"><strong>输入文件</strong><small id="quantity"></small></div>
+<div class="toolrow"><button id="add">添加文件</button><button id="remove">移除所选</button></div>
+<div id="fileList"></div></div>
+<div class="output"><label for="dest">输出位置</label><select id="dest"><option value="">请选择示例目录</option><option>下载</option><option>桌面</option><option>图片</option></select><button id="defaultDest">默认目录</button></div>
+<div id="safety"><strong>递归方式</strong><span>安全模式（保留内层压缩包）</span></div>
+<div class="clientActions"><button id="startTask">开始解压</button><button id="cancelTask">取消</button></div>
+</section>
+<section id="queue" hidden><div class="flex"><h3>解压任务</h3><span id="stateLabel"></span></div>
+<progress id="meter" aria-label="解压进度" max="3" value="0"></progress><div id="jobLog" aria-live="polite"></div>
+<div id="reveal" hidden><img id="postcard" alt="山外有山 · LayerUnpacker 明信片"></div>
+<div class="clientActions"><button id="moreDepth">继续解压</button><a id="take" download="山外有山.jpg" hidden>保存明信片 ↓</a><button id="stopJob">取消</button></div></section>
+<dialog id="files"><div class="flex"><b>选择内置样例</b><button class="close" aria-label="关闭">×</button></div><button id="pickZip"><b>山间来信.zip</b><small>273 KiB　·　三层 ZIP</small><span>打开 →</span></button><p>这里仅列出演示文件，无法访问你的电脑。</p></dialog>
+</div></div>
+<aside class="assistant"><div class="flex"><strong>操作提示</strong><button id="again">↻ 重新开始</button></div>
+<div id="guidance" aria-live="polite"><h3 id="instruction"></h3><p id="tip"></p></div>
+<ol id="pathGuide"><li>选择解压方式</li><li>添加示例文件</li><li>选择输出位置</li><li>开始解压</li></ol>
+<small>网页版模拟客户端操作，实际解压内置 ZIP。输出目录仅作演示，保存图片时才会下载。</small>
+</aside></div>
 <div class="footnote"><a id="sample" download="山间来信.zip" href="assets/sample.zip">下载三层 ZIP 样例 ↓</a>　 ·　 <a href="#doc-recursive">阅读递归解压指南 ↗</a></div>
 <details id="examples"><summary>更多练习 · 单层解压、分卷缺失与内层密码</summary>
 
@@ -26,15 +51,20 @@
 <button><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M8 4V20M16 4V20" stroke-dasharray="3 3"/></svg><span><b>分卷缺失</b><small>找出缺少的那一卷</small></span></button>
 <button><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg><span><b>内层加密</b><small>外层打开后又要密码？</small></span></button>
 </div><div class="stage"><div class="flex"><span id="kind"></span><button id="reset">↻ 重置</button></div><div class="path" id="path"></div><p id="status" aria-live="polite"></p><div class="controls"><button class="btn" id="go"></button><button class="textbtn" id="step"></button><a class="btn" id="save" download="山外有山.jpg" hidden>保存明信片 ↓</a></div></div></div>
-</details><section id="movies"><div class="eyebrow">LayerUnpacker 1.0.0　/　正式版实录</div><h2>看看实际任务怎么做</h2>
+</details></section><section id="movies" hidden><div class="eyebrow">LayerUnpacker 1.0.0　/　正式版实录</div><h2>在 Windows 上怎么操作？</h2>
 <div class="cinema"><video id="movie" controls playsinline preload="none" aria-label="递归解压实录" poster="media/challenge-v1/recursive.jpg" src="media/challenge-v1/recursive.mp4"></video>
 <div class="playlist"><button data-film="recursive" data-video="media/challenge-v1/recursive.mp4" data-poster="media/challenge-v1/recursive.jpg" aria-pressed="true">递归解压 <small>00:21</small></button><button data-film="batch" data-video="media/challenge-v1/batch.mp4" data-poster="media/challenge-v1/batch.jpg">批量处理 <small>00:12</small></button><button data-film="masquerade" data-video="media/challenge-v1/masquerade.mp4" data-poster="media/challenge-v1/masquerade.jpg">扩展名与内容不符 <small>00:16</small></button><button data-film="vault" data-video="media/challenge-v1/vault.mp4" data-poster="media/challenge-v1/vault.jpg">使用密码库 <small>00:25</small></button>
 <p id="transcript">导入多层压缩包，开始递归解压，再在任务结果里查看每一层的处理状态。</p></div></div></section>
-</section><section class="section quick" id="quick-start"><div class="eyebrow">一分钟上手</div><h2>下载、选任务、开始解压</h2><p>装好叠解后，只解外层用普通解压；多个包用批量解压；包中还有包，用递归解压。首次建议输出到空文件夹。</p><div class="links"><a href="#doc-install">安装与升级 →</a><a href="#doc-start">查看操作手册 →</a></div></section><section id="features" class="tour section"><div class="eyebrow">功能预览</div><h2>在 Windows 上<span>使用叠解</span></h2>
+<section id="quick-start"><h2>我该选哪种解压方式？</h2>
+<div class="choose-task">
+<a href="#doc-start"><svg viewBox="0 0 32 32"><path d="M3 9V6h10l4 4h12v16H3V9Zm0 5h26"/></svg><b>只取出几份文件</b><p>打开压缩包，选中需要的文件，再点「解压」。</p><span>普通解压 →</span></a>
+<a href="#lab"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="17" height="17" rx="3"/><rect x="12" y="11" width="17" height="17" rx="3"/></svg><b>包里还有压缩包</b><p>选最外层的包，让叠解自动处理里面的每一层。</p><span>试试递归解压 →</span></a>
+<a href="#doc-batch"><svg viewBox="0 0 32 32"><path d="M3 9 16 3 29 9 16 15Z M3 16 16 22 29 16M3 23 16 29 29 23"/></svg><b>一次处理很多包</b><p>把多个文件加入队列，每个压缩包解到单独的目录。</p><span>批量解压 →</span></a>
+</div></section><section id="features" class="tour section"><h2>看看叠解的界面</h2>
 <div class="tablist" aria-label="切换功能截图"><button aria-pressed="true">递归解压</button><button>新建压缩包</button><button>密码库</button><button>外观设置</button></div>
 <div class="panel"><div aria-live="polite"><h3 id="name"></h3><p id="copy"></p><button id="zoom">放大界面 ↗</button></div><button class="preview" aria-label="放大截图"><img id="picture" alt=""></button></div></section>
-<section class="release flex" id="release"><div><div class="eyebrow">正式版下载　/　2026.12.16</div><h2>LayerUnpacker 1.0.0</h2><p>Windows 10/11 x64 · 需 Visual C++ v14 x64 运行库。<br>安装包未签名，Windows 可能显示「未知发布者」。</p><div class="release-links"><a id="download-windows" class="release-cta" href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-1.0.0-Setup-x64.exe">下载 Windows x64 · 42.9 MiB</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/tag/v1.0.0">GitHub 发行说明</a></div><div class="release-links"><a href="#verify" id="openVerify">校验安装包</a><a href="#doc-install">安装指南</a><a href="#updates">版本记录</a></div><details class="release-details"><summary>运行库、许可与源码</summary><div class="release-links"><a href="https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">查看微软运行库说明 ↗</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-1.0.0-Third-Party-Notices.zip">第三方许可</a><a id="download-qt" href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-R20-RC02-Qt-6.10.2-Source.zip">Qt 对应源码</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/7z2606-src.7z">7-Zip 源码</a></div></details></div><img src="assets/logo.png" alt=""></section>
-<details id="verify"><summary>校验安装包 · SHA-256</summary><p>LayerUnpacker-1.0.0-Setup-x64.exe　·　45,025,948 字节</p><code id="digest">a85a16381a547897e8181e4b11099eb7253d987de107a09682da807ac18b77fd</code><label for="installer">选择下载的安装包</label><input id="installer" type="file" accept=".exe"><div id="verdict" role="status"></div><p>SHA-256 在浏览器内计算，用于确认安装包与发行文件一致。</p><div class="links"><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/SHA256SUMS.txt">官方校验清单 ↗</a><a href="#doc-verify">命令行校验 →</a></div></details><section id="updates" class="section"><div class="eyebrow">版本更新中心</div><h2>更新记录</h2>
+<section class="release flex" id="release" hidden><div><div class="eyebrow">正式版下载　/　2026.12.16</div><h2>LayerUnpacker 1.0.0</h2><p>Windows 10/11 x64 · 需 Visual C++ v14 x64 运行库。<br>安装包未签名，Windows 可能显示「未知发布者」。</p><div class="release-links"><a id="download-windows" class="release-cta" href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-1.0.0-Setup-x64.exe">下载 Windows x64 · 42.9 MiB</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/tag/v1.0.0">GitHub 发行说明</a></div><div class="release-links"><a href="#verify" id="openVerify">校验安装包</a><a href="#doc-install">安装指南</a><a href="#updates">版本记录</a></div><details class="release-details"><summary>运行库、许可与源码</summary><div class="release-links"><a href="https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">查看微软运行库说明 ↗</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-1.0.0-Third-Party-Notices.zip">第三方许可</a><a id="download-qt" href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/LayerUnpacker-R20-RC02-Qt-6.10.2-Source.zip">Qt 对应源码</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/7z2606-src.7z">7-Zip 源码</a></div></details></div><img src="assets/logo.png" alt=""></section>
+<details id="verify" hidden><summary>校验安装包 · SHA-256</summary><p>LayerUnpacker-1.0.0-Setup-x64.exe　·　45,025,948 字节</p><code id="digest">a85a16381a547897e8181e4b11099eb7253d987de107a09682da807ac18b77fd</code><label for="installer">选择下载的安装包</label><input id="installer" type="file" accept=".exe"><div id="verdict" role="status"></div><p>校验在本机完成，文件不会上传。若结果不符或安全软件提示威胁，请勿运行。</p><div class="links"><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/download/v1.0.0/SHA256SUMS.txt">官方校验清单 ↗</a><a href="#doc-verify">命令行校验 →</a></div></details><section id="updates" hidden class="section"><div class="eyebrow">版本更新中心</div><h2>更新记录</h2>
 <div class="timeline"><div><time datetime="2026-12-16">2026 年 12 月 16 日</time><p>首次公开发行</p></div>
 <article><h3>LayerUnpacker 1.0.0　<span>最新正式版</span></h3><ul>
 <li>批量处理多个压缩包，递归安全模式可保留内层压缩包。</li>
@@ -42,7 +72,7 @@
 <li>可选资源管理器经典右键菜单，支持单个压缩包，不改变默认关联。</li>
 <li>诊断报告遮蔽敏感字段，中断恢复只写入新目录。</li></ul>
 <div class="links"><a href="#release">获取此版本 ↓</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases/tag/v1.0.0">完整发行说明 ↗</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases">全部版本 ↗</a><a href="https://github.com/Project-fuxi/LayerUnpacker/releases.atom">订阅更新 Atom ↗</a></div></article></div></section>
-<section id="docs" class="section"><div class="eyebrow">产品文档　/　1.0.0</div><h2>LayerUnpacker 使用手册</h2>
+<section id="docs" hidden class="section"><div class="eyebrow">产品文档　/　1.0.0</div><h2>LayerUnpacker 使用手册</h2>
 <div class="manual"><aside><input type="search" id="findDoc" aria-label="搜索文档标题和正文" placeholder="搜索文档，如「恢复」"><nav id="chapters" aria-label="手册目录"></nav><p hidden id="noDoc">未找到匹配章节。试试「解压」或「校验」。</p></aside>
 <div id="pages">
 <article id="doc-start"><h3>快速上手</h3><p>想看压缩包里有什么，先选「打开压缩包」。只想取出一层，使用普通解压。多个包一起处理，选「批量解压」。解开后里面还有包，选「递归解压」。</p><h4>第一次解压</h4><ol><li>在主页打开一个已知来源的压缩包，查看文件列表。</li><li>选择需要的内容并点「解压」。先选一个空文件夹，避免与同名文件混在一起。</li><li>检查任务结果和文件数量。如果有失败项，先保留原包，再排查原因。</li></ol><a href="#lab">用内置样例走一遍 →</a></article>
@@ -58,7 +88,7 @@
 <article id="doc-errors"><h3>排错与反馈</h3><p>遇到未知发布者请核对下载来源与校验值。无法启动时检查系统架构和运行库。输出不全时先检查剩余空间、写入权限、密码和分卷，再检查任务限制。</p><p>报告问题请提供叠解版本、Windows 版本、复现步骤、预期和实际结果。可附脱敏诊断报告。提交前，请检查是否还有私人信息。</p><div class="links"><a href="#faq">搜索常见问题</a><a href="https://github.com/Project-fuxi/LayerUnpacker/issues/new/choose">在 GitHub 反馈 ↗</a></div></article>
 <article id="doc-license"><h3>使用许可与第三方源码</h3><p>叠解由 LayerUnpacker 项目个人维护，自研部分闭源，个人及商业使用均免费。原则上不授权二次分发或改编自研部分。第三方组件分别按其许可使用，保留 LGPL 库替换和调试修改的权利。</p><p>在<a href="#release">下载中心</a>查看第三方声明、Qt 库替换说明、Qt / PySide6 / Shiboken6 6.10.2 与 7-Zip 26.06 对应源码。GitHub 自动生成的源码归档只包含公开网站和发行说明。</p></article>
 </div></div><div class="pager"><a id="prevDoc"></a><a id="nextDoc"></a></div></section>
-<section class="section faq" id="faq"><div class="helphead"><div class="eyebrow">使用帮助</div><h2>遇到问题？</h2><p>按文件名特征或报错查找。</p></div>
+<section class="section faq" id="faq" hidden><div class="helphead"><div class="eyebrow">使用帮助</div><h2>遇到问题？</h2><p>按文件名特征或报错查找。</p></div>
 <div><p class="help-intro"><a href="https://github.com/Project-fuxi/LayerUnpacker/issues/new/choose">在 GitHub 反馈</a>：写下叠解版本、Windows 版本和出错步骤。可附检查过的脱敏诊断报告。</p><label class="lookup"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" autocomplete="off" maxlength="80" placeholder="试试 .001、缺卷、密码错误" aria-label="搜索使用帮助"></label>
 <div id="tags"><button>分卷</button><button>密码</button><button>解压不完整</button><button>下载</button></div>
 <div id="empty" hidden>没有匹配的说明。试试“分卷”或“密码”，也可以换成文件后缀。 <button class="textbtn" id="all">查看全部</button></div>
@@ -73,7 +103,7 @@
 <details><summary>可以一次处理多个压缩包吗？</summary><p>可以。通过主页的「批量解压」添加多个压缩包，也可以在「递归解压」中一次添加多个需要逐层处理的文件。</p></details>
 <details><summary>解压和新建压缩包可以用不同的密码吗？</summary><p>可以。密码库将解压时尝试的输入密码与新建压缩包时使用的输出密码分开管理。</p></details>
 <details><summary>Windows 提示「未知发布者」怎么办？</summary><p>1.0.0 安装包未签名，因此 Windows 可能显示「未知发布者」。可在 GitHub 发行页找到 SHA256SUMS.txt，用来核对安装包。</p></details></div></section></main>
-<footer class="wrap"><div class="flex"><img src="assets/logo.png" alt="">叠解　LayerUnpacker</div><div class="series"><strong>L 系列工具</strong>　叠解 LayerUnpacker　/　语钥 LexKey</div><a href="#home">返回顶部 ↑</a></footer>
+<footer class="wrap"><div class="flex"><img src="assets/logo.png" alt="">叠解　LayerUnpacker</div><div class="series"><svg class="lmark" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 3v17q0 3 3 3h16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M12 5v11h11" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg><strong>L 系列工具</strong>　叠解 · 语钥</div><div class="footerlinks"><a href="#movies">实录</a><a href="#updates">更新</a><a href="#faq">常见问题</a><a href="https://github.com/Project-fuxi/LayerUnpacker">GitHub ↗</a></div></footer>
 <dialog id="viewer" aria-labelledby="caption"><div class="flex"><strong id="caption"></strong><button class="close" aria-label="关闭">×</button></div><img alt=""></dialog>
 
-<script src="site.js"></script></body></html>
+<script src="site.js?v=5"></script></body></html>
